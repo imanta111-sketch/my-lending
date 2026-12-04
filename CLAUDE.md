@@ -80,7 +80,11 @@ Since these pages bypass Astro's asset pipeline, they cannot import `@fontsource
 
 ### Quality gates
 
-`tests/e2e/a11y.spec.ts` asserts zero axe WCAG 2.2 AA violations on a fixed page list in both colour schemes; `lighthouserc.json` asserts ≥0.9 performance and ≥0.95 accessibility / best-practices / SEO on `/` and `/en/`. **`/works/*` is deliberately in neither list** — the vendored apps cannot be held to the landing's bars. `privychki` is ours and does pass axe WCAG 2.2 AA in both schemes, but nothing enforces that yet — it was checked by hand. Adding just that one slug to `a11y.spec.ts`'s list would make it a real gate.
+`tests/e2e/a11y.spec.ts` asserts zero axe WCAG 2.2 AA violations on a fixed page list in both colour schemes — `/`, `/en/`, `/privacy`, `/en/privacy`, `/thanks`, `/portfolio/` — plus one extra case: `/portfolio/` with `theme=light` in `localStorage`, because that page defaults to dark and the two-scheme loop would otherwise never render its light palette.
+
+`lighthouserc.json` asserts ≥0.9 performance and ≥0.95 accessibility / best-practices / SEO, on `/`, `/en/` and `/portfolio/`. The thresholds are split per URL through `assertMatrix`: **`/portfolio/` is exempt from the SEO category**, because it carries `noindex` and the `is-crawlable` audit alone drags that category to 0.66. Adding a page here means deciding which arm of the matrix it falls into — the first pattern excludes `/portfolio/` by negative lookahead, so a new page lands in the full-threshold arm by default.
+
+**`/works/*` is deliberately in neither list** — the vendored apps cannot be held to the landing's bars. `privychki` is ours and does pass axe WCAG 2.2 AA in both schemes, but nothing enforces that yet — it was checked by hand. Adding just that one slug to `a11y.spec.ts`'s list would make it a real gate.
 
 ## Conventions
 
