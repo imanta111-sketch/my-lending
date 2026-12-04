@@ -138,7 +138,7 @@ test.describe('страница портфолио', () => {
       'href',
       'https://max.ru/u/f9LHodD0cOJ_7jDCjrm5x-UM6eBCUudiMO6-qlNrOdbwkltQW8kdg6MSWnM',
     );
-    await expect(page.locator('[data-contact="email"]')).toHaveAttribute('href', 'mailto:imanta111@gmail.com');
+    await expect(page.locator('[data-contact="email"]')).toHaveAttribute('href', 'mailto:ritaroma@yandex.ru');
     await expect(page.locator('[data-contact="telegram"]')).toHaveAttribute('href', 'https://t.me/RitaRoma0912');
     await expect(page.locator('[data-contact="vk"]')).toHaveAttribute('href', 'https://vk.com/id44140619');
   });
@@ -148,7 +148,8 @@ test.describe('страница портфолио', () => {
     await expect(page.locator('#contact')).toContainText(MAX_PLAIN);
     // Ссылка-приглашение в MAX может умереть, а почтовый клиент на компьютере читателя
     // может быть не настроен — тогда на странице должно остаться что-то, что можно скопировать.
-    await expect(page.locator('#contact')).toContainText('imanta111@gmail.com');
+    // Адрес российский: гугловский на странице для российских заказчиков — слабое звено.
+    await expect(page.locator('#contact')).toContainText('ritaroma@yandex.ru');
   });
 
   test('вацапа и инстаграма на странице нет', async ({ page }) => {

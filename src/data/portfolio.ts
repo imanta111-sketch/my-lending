@@ -5,7 +5,6 @@ import privychki from '../assets/works/privychki.png';
 import zapis from '../assets/works/zapis.png';
 import matematika from '../assets/works/matematika.png';
 import site from '../assets/works/site.png';
-import { contacts } from './contacts';
 
 export type PortfolioId = 'privychki' | 'zapis' | 'matematika' | 'site';
 
@@ -149,10 +148,14 @@ export const portfolio = {
     // Ссылка-приглашение в MAX непрозрачная, и срок её жизни неизвестен. Если она умрёт,
     // читателю нужен адрес, который видно и можно скопировать, — одной кнопки «Написать на почту»
     // мало: почтовый клиент на компьютере может быть не настроен, и нажатие ничего не сделает.
-    // Сам адрес подставляется рядом из contacts.email, здесь только подводка к нему.
+    // Сам адрес подставляется рядом из поля email ниже, здесь только подводка к нему.
     maxPlain: 'Ссылка не открылась? Напишите во ВКонтакте, в телеграм или на почту — отвечу там же:',
     emailLabel: 'Написать на почту',
-    email: contacts.email,
+    // Адрес на Яндексе, а не общий из contacts.ts: тот гугловский, а для российского
+    // заказчика это самый слабый канал из четырёх — в конце ноября 2026 появились сообщения
+    // об удалении аккаунтов россиян и о том, что Gmail у части людей перестал открываться.
+    // contacts.ts не трогаем: там адрес завязан на форму заявок лендинга.
+    email: 'ritaroma@yandex.ru',
     telegramLabel: 'Написать в телеграм',
     telegramHref: 'https://t.me/RitaRoma0912',
     vkLabel: 'Написать во ВКонтакте',

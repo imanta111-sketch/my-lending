@@ -73,7 +73,7 @@ describe('данные страницы портфолио', () => {
 
   it('контакты — согласованные адреса', () => {
     expect(portfolio.contact.maxHref).toBe('https://max.ru/u/f9LHodD0cOJ_7jDCjrm5x-UM6eBCUudiMO6-qlNrOdbwkltQW8kdg6MSWnM');
-    expect(portfolio.contact.email).toBe('imanta111@gmail.com');
+    expect(portfolio.contact.email).toBe('ritaroma@yandex.ru');
     expect(portfolio.contact.telegramHref).toBe('https://t.me/RitaRoma0912');
     expect(portfolio.contact.vkHref).toBe('https://vk.com/id44140619');
     expect(portfolio.contact.maxPlain.length).toBeGreaterThan(0);
