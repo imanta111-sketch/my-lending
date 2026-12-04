@@ -150,6 +150,15 @@ test.describe('страница портфолио', () => {
     await page.goto('/portfolio/');
     await expect(page.locator('form')).toHaveCount(0);
   });
+
+  test('своя картинка превью, а не лендинговая', async ({ page, request }) => {
+    await page.goto('/portfolio/');
+    const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(og).toMatch(/og-portfolio\.png$/);
+    // Запрашиваем путь на тестируемом сервере: в og:image стоит абсолютный адрес,
+    // а локально он собран из заглушки site из astro.config.mjs и никуда не ведёт.
+    expect((await request.get(new URL(og!).pathname)).status()).toBe(200);
+  });
 });
 
 test.describe('светлая система', () => {

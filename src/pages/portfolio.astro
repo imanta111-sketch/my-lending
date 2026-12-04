@@ -9,7 +9,7 @@ import PortfolioCases from '../components/PortfolioCases.astro';
 import PortfolioContact from '../components/PortfolioContact.astro';
 import { portfolio } from '../data/portfolio';
 ---
-<Base locale="ru" title={portfolio.meta.title} description={portfolio.meta.description} theme="dark" noindex>
+<Base locale="ru" title={portfolio.meta.title} description={portfolio.meta.description} ogImage="/og-portfolio.png" theme="dark" noindex>
   <PortfolioHeader name={portfolio.meta.name} />
   <main id="main" tabindex="-1">
     <section class="hero">
