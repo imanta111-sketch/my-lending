@@ -1,0 +1,23 @@
+---
+// Страница /portfolio/ — её отправляют ссылкой тому, кто попросил портфолио.
+// Только на русском: английской версии нет, в меню сайта её нет, в поиск она не идёт.
+import Base from '../layouts/Base.astro';
+import PortfolioHeader from '../components/PortfolioHeader.astro';
+import { portfolio } from '../data/portfolio';
+---
+<Base locale="ru" title={portfolio.meta.title} description={portfolio.meta.description} theme="dark" noindex>
+  <PortfolioHeader name={portfolio.meta.name} />
+  <main id="main" tabindex="-1">
+    <section class="hero">
+      <div class="container">
+        <h1>{portfolio.hero.title}</h1>
+        <p class="lead">{portfolio.hero.subtitle}</p>
+      </div>
+    </section>
+  </main>
+</Base>
+<style>
+  .hero { padding-block: var(--space-5) var(--space-4); }
+  .hero h1 { margin-bottom: var(--space-2); }
+  .hero .lead { margin: 0; }
+</style>

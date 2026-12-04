@@ -8,7 +8,8 @@ export default defineConfig({
     : 'https://example.netlify.app',
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/thanks'),
+      // /portfolio/ несёт noindex и живёт по прямой ссылке — в карте сайта ей делать нечего.
+      filter: (page) => !page.includes('/thanks') && !page.includes('/portfolio'),
       i18n: { defaultLocale: 'ru', locales: { ru: 'ru-RU', en: 'en-US' } },
     }),
   ],

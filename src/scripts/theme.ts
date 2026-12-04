@@ -9,13 +9,13 @@ export function readStoredTheme(storage: Pick<Storage, 'getItem'> | null): strin
   }
 }
 
-export function getInitialTheme(stored: string | null, prefersDark: boolean): Theme {
+export function getInitialTheme(stored: string | null, prefersDark: boolean, fallback: Theme = 'light'): Theme {
   if (stored === 'light' || stored === 'dark') return stored;
-  return prefersDark ? 'dark' : 'light';
+  return prefersDark ? 'dark' : fallback;
 }
 
 /** Выполняется inline в <head> до отрисовки; использует только функции выше. */
-export function bootTheme(): void {
+export function bootTheme(fallback: Theme): void {
   let storage: Storage | null = null;
   try {
     storage = window.localStorage;
@@ -23,11 +23,16 @@ export function bootTheme(): void {
     storage = null;
   }
   const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.dataset.theme = getInitialTheme(readStoredTheme(storage), prefersDark);
+  document.documentElement.dataset.theme = getInitialTheme(readStoredTheme(storage), prefersDark, fallback);
 }
 
-/** Строка для <script is:inline>: функции сериализуются, чтобы логика жила в одном месте. */
-export const themeBootScript = [readStoredTheme, getInitialTheme, bootTheme].map(String).join('\n') + '\nbootTheme();';
+/**
+ * Строка для <script is:inline>: функции сериализуются, чтобы логика жила в одном месте.
+ * fallback — тема, когда читатель ничего не выбирал и система светлая. Лендинг передаёт
+ * 'light' и ведёт себя как раньше, /portfolio/ — 'dark': страницу согласовали тёмной.
+ */
+export const themeBootScriptFor = (fallback: Theme): string =>
+  [readStoredTheme, getInitialTheme, bootTheme].map(String).join('\n') + `\nbootTheme('${fallback}');`;
 
 export function saveTheme(theme: Theme): void {
   try {
