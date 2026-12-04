@@ -78,6 +78,41 @@ test.describe('страница портфолио', () => {
       expect(box.width).toBeLessThanOrEqual(320);
     }
   });
+
+  test('четыре боли, каждая с примером', async ({ page }) => {
+    await page.goto('/portfolio/');
+    await expect(page.locator('[data-pain]')).toHaveCount(4);
+    await expect(page.locator('[data-pain]').first()).toContainText('не тем, чем хочу');
+  });
+
+  test('четыре кейса, в каждом боль, решение и результат', async ({ page }) => {
+    await page.goto('/portfolio/');
+    const cases = page.locator('[data-case]');
+    await expect(cases).toHaveCount(4);
+    for (const c of await cases.all()) {
+      await expect(c.locator('[data-case-pain]')).toHaveCount(1);
+      await expect(c.locator('[data-case-solution]')).toHaveCount(1);
+      await expect(c.locator('[data-case-result]')).toHaveCount(1);
+    }
+  });
+
+  test('кейс записи не обещает напоминаний', async ({ page }) => {
+    await page.goto('/portfolio/');
+    await expect(page.locator('[data-case="zapis"]')).not.toContainText(/напомина/i);
+    await expect(page.locator('[data-case="zapis"]')).toContainText(/демо/i);
+  });
+
+  test('в кейсах нет картинок — они уже отработали в плитках', async ({ page }) => {
+    await page.goto('/portfolio/');
+    await expect(page.locator('[data-case] img')).toHaveCount(0);
+  });
+
+  test('на странице нет цен и слов о себе из запретного списка', async ({ page }) => {
+    await page.goto('/portfolio/');
+    const text = await page.locator('main').innerText();
+    expect(text).not.toMatch(/разработчик|вайбкодер/i);
+    expect(text).not.toMatch(/€|\bруб\b|₽/);
+  });
 });
 
 test.describe('светлая система', () => {

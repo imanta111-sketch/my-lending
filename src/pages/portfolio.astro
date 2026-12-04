@@ -4,6 +4,8 @@
 import Base from '../layouts/Base.astro';
 import PortfolioHeader from '../components/PortfolioHeader.astro';
 import PortfolioTiles from '../components/PortfolioTiles.astro';
+import PortfolioPains from '../components/PortfolioPains.astro';
+import PortfolioCases from '../components/PortfolioCases.astro';
 import { portfolio } from '../data/portfolio';
 ---
 <Base locale="ru" title={portfolio.meta.title} description={portfolio.meta.description} theme="dark" noindex>
@@ -16,6 +18,8 @@ import { portfolio } from '../data/portfolio';
       </div>
     </section>
     <PortfolioTiles tiles={portfolio.tiles} />
+    <PortfolioPains pains={portfolio.pains} />
+    <PortfolioCases cases={portfolio.cases} />
   </main>
 </Base>
 <style>
