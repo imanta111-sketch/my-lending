@@ -38,7 +38,9 @@ describe('данные страницы портфолио', () => {
   it('четыре боли, у каждой пример', () => {
     expect(portfolio.pains.items).toHaveLength(4);
     expect(portfolio.pains.items[0].pain).toBe('Я всё время занят, но не тем, чем хочу');
-    expect(portfolio.pains.items[3].pain).toBe('Ошибки копятся, уверенности меньше, а объяснять некому и некогда');
+    expect(portfolio.pains.items[1].pain).toBe('Переписка в директе');
+    expect(portfolio.pains.items[2].pain).toBe('Ребёнку постоянно приходится напоминать');
+    expect(portfolio.pains.items[3].pain).toBe('Ошибки копятся');
     for (const p of portfolio.pains.items) expect(p.example.length).toBeGreaterThan(0);
   });
 
