@@ -1,0 +1,46 @@
+---
+// Связь. Порядок каналов — от того, что у российского читателя точно работает,
+// к тому, что может не открыться: MAX, почта, телеграм, ВКонтакте.
+// Вацапа и инстаграма здесь нет намеренно (см. спеку от 2026-12-04).
+// Формы заявки тоже нет: человек, открывший эту ссылку, уже знает, как до Риты дойти.
+interface Props {
+  contact: {
+    title: string;
+    lead: string;
+    maxLabel: string;
+    maxHref: string;
+    maxPlain: string;
+    emailLabel: string;
+    email: string;
+    telegramLabel: string;
+    telegramHref: string;
+    vkLabel: string;
+    vkHref: string;
+  };
+}
+const { contact } = Astro.props;
+---
+<section id="contact" class="section">
+  <div class="container">
+    <h2>{contact.title}</h2>
+    <p class="lead">{contact.lead}</p>
+    <p class="buttons">
+      <a class="btn-primary" data-contact="max" href={contact.maxHref} target="_blank" rel="noopener">{contact.maxLabel}</a>
+      <a class="btn-secondary" data-contact="email" href={`mailto:${contact.email}`}>{contact.emailLabel}</a>
+      <a class="btn-secondary" data-contact="telegram" href={contact.telegramHref} target="_blank" rel="noopener">{contact.telegramLabel}</a>
+      <a class="btn-secondary" data-contact="vk" href={contact.vkHref} target="_blank" rel="noopener">{contact.vkLabel}</a>
+    </p>
+    {/* Ссылка-приглашение в MAX непрозрачная, срок её жизни неизвестен — читателю нужен запасной путь. */}
+    <p class="fallback">{contact.maxPlain}</p>
+  </div>
+</section>
+<style>
+  .lead { margin-top: var(--space-2); }
+  .buttons {
+    display: flex; flex-wrap: wrap; gap: var(--space-2);
+    margin: var(--space-4) 0 0; max-width: none;
+  }
+  .buttons :global(.btn-primary),
+  .buttons :global(.btn-secondary) { margin-inline: 0; }
+  .fallback { margin: var(--space-3) 0 0; color: var(--muted); font-size: .9375rem; }
+</style>

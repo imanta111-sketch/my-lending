@@ -1,5 +1,13 @@
 import { test, expect } from '@playwright/test';
 
+/**
+ * Запасная подсказка под кнопкой MAX. Литерал, а не импорт из src/data/portfolio.ts:
+ * тот модуль импортирует PNG, которые загрузчик Playwright разобрать не может.
+ * Строка должна совпадать с `portfolio.contact.maxPlain` — если её поменяют, тест упадёт,
+ * и это правильное направление связи: страница обещает читателю ровно это.
+ */
+const MAX_PLAIN = 'Ссылка не открылась? Напишите на почту или в телеграм — отвечу там же.';
+
 test.describe('страница портфолио', () => {
   test('открывается, озаглавлена и помечена noindex', async ({ page }) => {
     await page.goto('/portfolio/');
@@ -112,6 +120,35 @@ test.describe('страница портфолио', () => {
     const text = await page.locator('main').innerText();
     expect(text).not.toMatch(/разработчик|вайбкодер/i);
     expect(text).not.toMatch(/€|\bруб\b|₽/);
+  });
+
+  test('четыре канала связи в нужном порядке', async ({ page }) => {
+    await page.goto('/portfolio/');
+    await expect(page.locator('[data-contact]')).toHaveCount(4);
+    await expect(page.locator('[data-contact]').nth(0)).toHaveAttribute('data-contact', 'max');
+    await expect(page.locator('[data-contact="max"]')).toHaveAttribute(
+      'href',
+      'https://max.ru/u/f9LHodD0cOJ_7jDCjrm5x-UM6eBCUudiMO6-qlNrOdbwkltQW8kdg6MSWnM',
+    );
+    await expect(page.locator('[data-contact="email"]')).toHaveAttribute('href', 'mailto:imanta111@gmail.com');
+    await expect(page.locator('[data-contact="telegram"]')).toHaveAttribute('href', 'https://t.me/RitaRoma0912');
+    await expect(page.locator('[data-contact="vk"]')).toHaveAttribute('href', 'https://vk.com/id44140619');
+  });
+
+  test('рядом с кнопкой MAX есть подсказка обычным текстом', async ({ page }) => {
+    await page.goto('/portfolio/');
+    await expect(page.locator('#contact')).toContainText(MAX_PLAIN);
+  });
+
+  test('вацапа и инстаграма на странице нет', async ({ page }) => {
+    await page.goto('/portfolio/');
+    const html = await page.content();
+    expect(html).not.toMatch(/wa\.me|whatsapp|instagram|ig\.me/i);
+  });
+
+  test('формы заявки нет', async ({ page }) => {
+    await page.goto('/portfolio/');
+    await expect(page.locator('form')).toHaveCount(0);
   });
 });
 
