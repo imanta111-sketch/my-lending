@@ -30,8 +30,11 @@ const { contact } = Astro.props;
       <a class="btn-secondary" data-contact="telegram" href={contact.telegramHref} target="_blank" rel="noopener">{contact.telegramLabel}</a>
       <a class="btn-secondary" data-contact="vk" href={contact.vkHref} target="_blank" rel="noopener">{contact.vkLabel}</a>
     </p>
-    {/* Ссылка-приглашение в MAX непрозрачная, срок её жизни неизвестен — читателю нужен запасной путь. */}
-    <p class="fallback">{contact.maxPlain}</p>
+    {/* Запасной путь на случай мёртвой ссылки MAX: адрес видно и его можно скопировать,
+        даже если почтовый клиент на компьютере читателя не настроен и кнопка выше не сработает. */}
+    <p class="fallback">
+      {contact.maxPlain} <a class="plain" href={`mailto:${contact.email}`}>{contact.email}</a>
+    </p>
   </div>
 </section>
 <style>
@@ -43,4 +46,5 @@ const { contact } = Astro.props;
   .buttons :global(.btn-primary),
   .buttons :global(.btn-secondary) { margin-inline: 0; }
   .fallback { margin: var(--space-3) 0 0; color: var(--muted); font-size: .9375rem; }
+  .fallback .plain { color: var(--accent-text); overflow-wrap: anywhere; }
 </style>

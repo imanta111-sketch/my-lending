@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
  * Строка должна совпадать с `portfolio.contact.maxPlain` — если её поменяют, тест упадёт,
  * и это правильное направление связи: страница обещает читателю ровно это.
  */
-const MAX_PLAIN = 'Ссылка не открылась? Напишите на почту или в телеграм — отвечу там же.';
+const MAX_PLAIN = 'Ссылка не открылась? Напишите в телеграм или на почту — отвечу там же:';
 
 test.describe('страница портфолио', () => {
   test('открывается, озаглавлена и помечена noindex', async ({ page }) => {
@@ -110,6 +110,14 @@ test.describe('страница портфолио', () => {
     await expect(page.locator('[data-case="zapis"]')).toContainText(/демо/i);
   });
 
+  test('кейс по математике не обещает разбора решения — приложение даёт подсказки', async ({ page }) => {
+    // В самом приложении написано: «Готовых ответов я не даю — только подсказки».
+    // Кейс не должен обещать больше: читатель проверяет это в один клик по плитке.
+    await page.goto('/portfolio/');
+    await expect(page.locator('[data-case="matematika"]')).toBeVisible();
+    await expect(page.locator('[data-case="matematika"]')).not.toContainText(/шаг за шагом|разбирает решение|объясняет решение/i);
+  });
+
   test('в кейсах нет картинок — они уже отработали в плитках', async ({ page }) => {
     await page.goto('/portfolio/');
     await expect(page.locator('[data-case] img')).toHaveCount(0);
@@ -135,9 +143,12 @@ test.describe('страница портфолио', () => {
     await expect(page.locator('[data-contact="vk"]')).toHaveAttribute('href', 'https://vk.com/id44140619');
   });
 
-  test('рядом с кнопкой MAX есть подсказка обычным текстом', async ({ page }) => {
+  test('рядом с кнопкой MAX есть адрес обычным текстом', async ({ page }) => {
     await page.goto('/portfolio/');
     await expect(page.locator('#contact')).toContainText(MAX_PLAIN);
+    // Ссылка-приглашение в MAX может умереть, а почтовый клиент на компьютере читателя
+    // может быть не настроен — тогда на странице должно остаться что-то, что можно скопировать.
+    await expect(page.locator('#contact')).toContainText('imanta111@gmail.com');
   });
 
   test('вацапа и инстаграма на странице нет', async ({ page }) => {
