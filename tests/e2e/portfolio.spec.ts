@@ -44,6 +44,40 @@ test.describe('страница портфолио', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', /light|dark/);
     expect(errors).toEqual([]);
   });
+
+  test('четыре плитки, каждая ведёт наружу и в новую вкладку', async ({ page }) => {
+    await page.goto('/portfolio/');
+    const tiles = page.locator('[data-tile]');
+    await expect(tiles).toHaveCount(4);
+    const hrefs = ['/works/privychki/', '/works/zapis/', '/works/matematika/', '/'];
+    for (const [i, href] of hrefs.entries()) {
+      const link = tiles.nth(i).getByRole('link');
+      await expect(link).toHaveAttribute('href', href);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', /noopener/);
+    }
+  });
+
+  test('у каждой плитки есть картинка', async ({ page }) => {
+    await page.goto('/portfolio/');
+    await expect(page.locator('[data-tile] img')).toHaveCount(4);
+  });
+
+  test('плитка записи помечена как демо', async ({ page }) => {
+    await page.goto('/portfolio/');
+    await expect(page.locator('[data-tile="zapis"]')).toContainText(/демо/i);
+  });
+
+  test('на узком экране названия не вылезают за плитку', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/portfolio/');
+    const docWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(docWidth).toBeLessThanOrEqual(320);
+    for (const tile of await page.locator('[data-tile]').all()) {
+      const box = (await tile.boundingBox())!;
+      expect(box.width).toBeLessThanOrEqual(320);
+    }
+  });
 });
 
 test.describe('светлая система', () => {

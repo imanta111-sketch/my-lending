@@ -3,6 +3,7 @@
 // Только на русском: английской версии нет, в меню сайта её нет, в поиск она не идёт.
 import Base from '../layouts/Base.astro';
 import PortfolioHeader from '../components/PortfolioHeader.astro';
+import PortfolioTiles from '../components/PortfolioTiles.astro';
 import { portfolio } from '../data/portfolio';
 ---
 <Base locale="ru" title={portfolio.meta.title} description={portfolio.meta.description} theme="dark" noindex>
@@ -14,6 +15,7 @@ import { portfolio } from '../data/portfolio';
         <p class="lead">{portfolio.hero.subtitle}</p>
       </div>
     </section>
+    <PortfolioTiles tiles={portfolio.tiles} />
   </main>
 </Base>
 <style>

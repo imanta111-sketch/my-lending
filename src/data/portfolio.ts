@@ -4,6 +4,7 @@
 import privychki from '../assets/works/privychki.png';
 import zapis from '../assets/works/zapis.png';
 import matematika from '../assets/works/matematika.png';
+import site from '../assets/works/site.png';
 import { contacts } from './contacts';
 
 export type PortfolioId = 'privychki' | 'zapis' | 'matematika' | 'site';
@@ -69,8 +70,7 @@ export const portfolio = {
         id: 'site',
         name: 'Страница, которая объясняет ваши услуги за вас',
         href: '/',
-        // Заглушка: свой снимок главной появится в задаче 3 плана.
-        image: privychki,
+        image: site,
       },
     ] satisfies PortfolioTile[],
   },
