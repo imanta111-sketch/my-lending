@@ -6,9 +6,9 @@
 // Страницу портфолио вставляют в мессенджер, и с лендинговым превью она обещала бы не то,
 // что внутри. noindex превью не отключает.
 //
-// Шрифты берём из зависимостей проекта (Unbounded для заголовка, Golos Text для остального).
-// Шрифт из scripts/make-og.mjs здесь не используется: тот ссылается на @fontsource-variable/onest,
-// которого в package.json нет, и подключается вхолостую.
+// Шрифты и цвета — те же, что на самой странице: Podkova в заголовке, Onest в тексте,
+// сливовый фон и медовый акцент из src/styles/portfolio.css. Превью должно выглядеть
+// как кусок страницы, а не как чужая карточка.
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
@@ -35,22 +35,30 @@ const font = (file) => {
   return `data:font/woff2;base64,${bytes.toString('base64')}`;
 };
 
-// Цвета — тёмная схема из src/styles/tokens.css, чтобы превью не расходилось со страницей.
+// Цвета и знак — из src/styles/portfolio.css: тот же месяц из клеток, что в шапке страницы.
+const cells = Array.from({ length: 30 }, (_, i) => (i + 1) % 7 !== 0)
+  .map((done, i) => `<span class="${done ? 'c' : 'c off'}${(i + 1) % 7 === 0 ? ' week' : ''}"></span>`)
+  .join('');
+
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face { font-family: Unbounded; src: url(${font('unbounded/files/unbounded-cyrillic-wght-normal.woff2')}); font-weight: 100 900; }
-@font-face { font-family: Golos; src: url(${font('golos-text/files/golos-text-cyrillic-wght-normal.woff2')}); font-weight: 100 900; }
+@font-face { font-family: Podkova; src: url(${font('podkova/files/podkova-cyrillic-wght-normal.woff2')}); font-weight: 100 900; }
+@font-face { font-family: Onest; src: url(${font('onest/files/onest-cyrillic-wght-normal.woff2')}); font-weight: 100 900; }
 body {
   margin: 0; width: 1200px; height: 630px; box-sizing: border-box; padding: 76px;
-  background: #161219; color: #F2EFF2; font-family: Golos, sans-serif;
+  background: #241A2C; color: #F4EDE3; font-family: Onest, sans-serif;
   display: flex; flex-direction: column; justify-content: space-between;
 }
-h1 { font-family: Unbounded, sans-serif; font-size: 58px; line-height: 1.08; letter-spacing: -0.02em; margin: 0; max-width: 1010px; }
-.sub { font-size: 32px; color: #A098A6; margin-top: 28px; }
-.row { display: flex; justify-content: space-between; align-items: center; font-size: 30px; font-weight: 600; }
-.dot { width: 64px; height: 64px; border-radius: 18px; background: #F08BB4; }
+.month { display: flex; gap: 7px; }
+.c { width: 22px; height: 22px; border-radius: 2px; background: #F0A830; }
+.c.off { background: transparent; box-shadow: inset 0 0 0 2px rgba(244, 237, 227, .22); }
+.c.week { margin-right: 18px; }
+h1 { font-family: Podkova, serif; font-size: 62px; font-weight: 600; line-height: 1.06; letter-spacing: -0.01em; margin: 34px 0 0; max-width: 980px; }
+.sub { font-size: 32px; color: #B9A7BD; margin-top: 26px; }
+.row { display: flex; justify-content: space-between; align-items: center; font-size: 30px; }
+.name { font-family: Podkova, serif; font-weight: 600; }
 </style></head><body>
-<div><h1>${title}</h1><div class="sub">${subtitle}</div></div>
-<div class="row"><span>${name}</span><div class="dot"></div></div>
+<div><div class="month">${cells}</div><h1>${title}</h1><div class="sub">${subtitle}</div></div>
+<div class="row"><span class="name">${name}</span></div>
 </body></html>`;
 
 const browser = await chromium.launch();

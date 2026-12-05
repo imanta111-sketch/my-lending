@@ -7,48 +7,51 @@ import type { PortfolioTile } from '../data/portfolio';
 interface Props { tiles: { title: string; open: string; items: PortfolioTile[] } }
 const { tiles } = Astro.props;
 ---
-<section id="works" class="section">
-  <div class="container">
-    <h2>{tiles.title}</h2>
-    <ul class="grid">
-      {tiles.items.map((t) => (
-        <li class="tile" data-tile={t.id}>
-          {/* Все четыре ссылки уходят в новую вкладку: портфолио должно остаться открытым. */}
-          <a class="card" href={t.href} target="_blank" rel="noopener">
-            <Image class="shot" src={t.image} alt="" width={640} height={420} loading="lazy" />
-            <span class="name">{t.name}</span>
-            <span class="open">{tiles.open} ↗</span>
-          </a>
-          {t.note && <p class="note">{t.note}</p>}
-        </li>
-      ))}
-    </ul>
+<section id="works" class="pf-section">
+  <div class="pf-wrap pf-grid">
+    <p class="pf-mark" aria-hidden="true"><span class="cell"></span></p>
+    <div class="pf-col">
+      <h2>{tiles.title}</h2>
+      <ul class="grid">
+        {tiles.items.map((t) => (
+          <li class="tile" data-tile={t.id}>
+            {/* Все четыре ссылки уходят в новую вкладку: портфолио должно остаться открытым. */}
+            <a class="card" href={t.href} target="_blank" rel="noopener">
+              <Image class="shot" src={t.image} alt="" width={640} height={420} loading="lazy" />
+              <span class="name">{t.name}</span>
+              <span class="open">{tiles.open}</span>
+            </a>
+            {t.note && <p class="note">{t.note}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
   </div>
 </section>
 <style>
+  h2 { margin-bottom: var(--space-4); }
   .grid {
-    list-style: none; margin: var(--space-4) 0 0; padding: 0;
+    list-style: none; margin: 0; padding: 0;
     display: grid; gap: var(--space-4) var(--space-3);
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .tile { min-width: 0; }
-  .card {
-    display: grid; gap: var(--space-1);
-    color: var(--text); text-decoration: none;
-    border: 1px solid var(--border); border-radius: var(--radius);
-    padding: var(--space-2);
-    background: var(--surface);
-  }
-  .card:hover { border-color: var(--text); }
+  /* Снимок лежит на странице как фотография в тетради: тонкий кант, без тени и скруглений. */
+  .card { display: grid; gap: .35rem; color: var(--text); text-decoration: none; }
   .shot {
     width: 100%; height: auto; aspect-ratio: 640 / 420;
     object-fit: cover; object-position: top center;
-    border-radius: var(--radius-sm); border: 1px solid var(--border);
-    margin-bottom: var(--space-1);
+    border: 1px solid var(--rule); border-radius: 2px;
+    margin-bottom: .6rem;
   }
-  .name { font-weight: 600; font-size: 1.0625rem; line-height: 1.25; overflow-wrap: anywhere; }
-  .open { color: var(--accent-text); font-size: .9375rem; font-weight: 500; }
-  .note { margin: var(--space-1) 0 0; font-size: .875rem; color: var(--muted); max-width: none; }
+  .name {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: clamp(1.0625rem, 1.8vw, 1.25rem); line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .card:hover .name { text-decoration: underline; text-decoration-color: var(--accent-text); text-underline-offset: .18em; }
+  .open { color: var(--accent-text); font-size: .9375rem; }
+  .note { margin: .5rem 0 0; font-size: .875rem; color: var(--muted); max-width: none; }
   @media (max-width: 48rem) {
     .grid { grid-template-columns: 1fr; }
   }

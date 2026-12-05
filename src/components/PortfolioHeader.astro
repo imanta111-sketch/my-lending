@@ -12,7 +12,7 @@ const t = getDict('ru');
 ---
 <a class="skip-link" href="#main">{t.nav.skip}</a>
 <header class="site-header">
-  <div class="container bar">
+  <div class="pf-wrap bar">
     <span class="brand">{name}</span>
     <ThemeToggle label={t.nav.theme} />
   </div>
@@ -20,16 +20,17 @@ const t = getDict('ru');
 <style>
   .skip-link {
     position: absolute; left: 1rem; top: -4rem; z-index: 100;
-    padding: .75rem 1.25rem; border-radius: 999px;
+    padding: .75rem 1.25rem; border-radius: 2px;
     background: var(--accent); color: var(--accent-contrast); font-weight: 600; text-decoration: none;
   }
   .skip-link:focus { top: .5rem; }
-  .site-header {
-    position: sticky; top: 0; z-index: 50; height: var(--header-h);
-    background: var(--bg);
-    border-bottom: 1px solid var(--border);
+  /* Шапка не липнет: страницу читают сверху вниз один раз, а полоска поверх месяца мешает. */
+  .site-header { padding-block: var(--space-2); }
+  .bar { display: flex; align-items: center; gap: var(--space-3); }
+  .brand {
+    font-family: var(--font-display); font-weight: 600; font-size: 1.125rem;
+    color: var(--text); letter-spacing: -0.01em;
   }
-  .bar { height: 100%; display: flex; align-items: center; gap: var(--space-3); }
-  .brand { font-weight: 700; font-size: 1.125rem; color: var(--text); display: inline-flex; align-items: center; }
   .bar :global(.theme-toggle) { margin-left: auto; }
+  .bar :global(.icon-btn) { border-radius: 2px; }
 </style>

@@ -20,8 +20,15 @@ export interface Props {
   /** Тема, когда читатель ничего не выбирал и система светлая. */
   theme?: Theme;
   noindex?: boolean;
+  /** Класс на <body>: страница со своей палитрой вешает его, чтобы не задеть остальные. */
+  bodyClass?: string;
+  /** Свой шрифт для preload вместо текста лендинга — у страницы с другой гарнитурой он иначе грузится впустую. */
+  preloadFont?: string;
 }
-const { locale, title, description, altPath, ogImage, theme = 'light', noindex = false } = Astro.props;
+const {
+  locale, title, description, altPath, ogImage,
+  theme = 'light', noindex = false, bodyClass, preloadFont,
+} = Astro.props;
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
 const ruUrl = new URL(localePath('ru', path), Astro.site);
@@ -36,7 +43,7 @@ const analyticsDomain = import.meta.env.PUBLIC_ANALYTICS_DOMAIN;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline set:html={themeBootScriptFor(theme)} />
-    <link rel="preload" href={locale === 'ru' ? bodyCyrillic : bodyLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={preloadFont ?? (locale === 'ru' ? bodyCyrillic : bodyLatin)} as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -60,7 +67,7 @@ const analyticsDomain = import.meta.env.PUBLIC_ANALYTICS_DOMAIN;
       </>
     )}
   </head>
-  <body>
+  <body class={bodyClass}>
     <slot />
   </body>
 </html>

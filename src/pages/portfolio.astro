@@ -1,6 +1,12 @@
 ---
 // Страница /portfolio/ — её отправляют ссылкой тому, кто попросил портфолио.
 // Только на русском: английской версии нет, в меню сайта её нет, в поиск она не идёт.
+// Свой облик: палитра, шрифты и сетка живут в src/styles/portfolio.css и подключаются
+// только отсюда, поэтому лендинг остаётся прежним.
+import '@fontsource-variable/onest';
+import '@fontsource-variable/podkova';
+import '../styles/portfolio.css';
+import onestCyrillic from '@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2?url';
 import Base from '../layouts/Base.astro';
 import PortfolioHeader from '../components/PortfolioHeader.astro';
 import PortfolioTiles from '../components/PortfolioTiles.astro';
@@ -8,12 +14,38 @@ import PortfolioPains from '../components/PortfolioPains.astro';
 import PortfolioCases from '../components/PortfolioCases.astro';
 import PortfolioContact from '../components/PortfolioContact.astro';
 import { portfolio } from '../data/portfolio';
+
+// Месяц: тридцать клеток, закрашены все, кроме воскресений. Это картинка обещания
+// из первой строки — месяц, с которым справились. Последняя клетка закрашивается
+// при загрузке: единственное движение на странице.
+const month = Array.from({ length: 30 }, (_, i) => (i + 1) % 7 !== 0);
 ---
-<Base locale="ru" title={portfolio.meta.title} description={portfolio.meta.description} ogImage="/og-portfolio.png" theme="dark" noindex>
+<Base
+  locale="ru"
+  title={portfolio.meta.title}
+  description={portfolio.meta.description}
+  ogImage="/og-portfolio.png"
+  theme="dark"
+  bodyClass="pf"
+  preloadFont={onestCyrillic}
+  noindex
+>
   <PortfolioHeader name={portfolio.meta.name} />
   <main id="main" tabindex="-1">
     <section class="hero">
-      <div class="container">
+      <div class="pf-wrap">
+        <p class="month" aria-hidden="true">
+          {month.map((done, i) => (
+            <span
+              class:list={[
+                'cell',
+                !done && 'off',
+                (i + 1) % 7 === 0 && i < month.length - 1 && 'week',
+                i === month.length - 1 && 'last',
+              ]}
+            ></span>
+          ))}
+        </p>
         <h1>{portfolio.hero.title}</h1>
         <p class="lead">{portfolio.hero.subtitle}</p>
       </div>
@@ -25,7 +57,26 @@ import { portfolio } from '../data/portfolio';
   </main>
 </Base>
 <style>
-  .hero { padding-block: var(--space-5) var(--space-4); }
-  .hero h1 { margin-bottom: var(--space-2); }
-  .hero .lead { margin: 0; }
+  .hero { padding-block: clamp(2.5rem, 9vw, 6rem) clamp(2.5rem, 7vw, 4.5rem); }
+  /* Месяц крупнее остальных клеток на странице — это главный знак, он держит первый экран.
+     Ширина считается от ширины экрана, чтобы тридцать клеток влезали и на 320px. */
+  .month {
+    --cell: clamp(6px, 1.55vw, 20px);
+    --cell-gap: clamp(2px, .45vw, 7px);
+    display: flex; flex-wrap: nowrap; gap: var(--cell-gap);
+    margin: 0 0 clamp(1.5rem, 4vw, 2.5rem); max-width: none;
+  }
+  /* Зазор после воскресенья: без него ряд читается пунктиром, а не месяцем. */
+  .month :global(.week) { margin-right: calc(var(--cell-gap) * 2.5); }
+  .hero h1 { margin-bottom: var(--space-2); max-width: 20ch; }
+  .hero .lead { margin: 0; font-size: clamp(1.125rem, 2.2vw, 1.5rem); color: var(--muted); }
+
+  /* Последняя клетка месяца дозакрашивается сама — показать, что день засчитан. */
+  @media (prefers-reduced-motion: no-preference) {
+    .month .last { animation: pf-fill .45s ease-out .9s both; }
+    @keyframes pf-fill {
+      from { background: transparent; box-shadow: inset 0 0 0 1px var(--border); transform: scale(.8); }
+      to { background: var(--accent); box-shadow: none; transform: none; }
+    }
+  }
 </style>
