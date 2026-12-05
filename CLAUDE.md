@@ -60,6 +60,21 @@ Data separate from copy:
 | Showcase entries (title, description, link, screenshot) | `src/data/works.ts`, images from `src/assets/works/` |
 | Instagram / WhatsApp / email, Web3Forms key | `src/data/contacts.ts` |
 
+### `/portfolio/` has its own skin
+
+The landing's look lives in `src/styles/tokens.css`; the portfolio page overrides it from
+`src/styles/portfolio.css`, which is imported **only** by `src/pages/portfolio.astro`, so the
+bundle never reaches another page. Its selectors are doubled (`:root:root`) on purpose — the
+import order of two stylesheets in one page bundle is not guaranteed, specificity is.
+
+The page's own typefaces (Podkova for headings, Onest for text) are imported in the page, not in
+`Base.astro`, for the same reason. `Base.astro` takes `bodyClass` and `preloadFont` so a page with
+a different family does not preload the landing's.
+
+One motif carries the page: a filled cell. Thirty of them make the month in the hero, three mark
+the steps of every case, one to four mark the sections. Adding a second decorative device breaks
+the deal — the design spends its boldness here and stays quiet everywhere else.
+
 ### The mini-apps under `public/works/`
 
 `public/works/<slug>/index.html` are self-contained single-file pages served from the site's own origin at `/works/<slug>/`. They are not built by Astro — `public/` is copied into `dist/` wholesale. Rules that hold for all of them:
