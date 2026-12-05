@@ -1,0 +1,35 @@
+---
+// Минимальная шапка портфолио: имя и переключатель темы.
+// Меню лендинга здесь намеренно нет — оно уводит читателя в цены и шаблоны,
+// а переключателя языка нет потому, что английской версии этой страницы не существует.
+import ThemeToggle from './ThemeToggle.astro';
+import { getDict } from '../i18n';
+interface Props { name: string }
+const { name } = Astro.props;
+// Две служебные подписи берутся из словаря как есть: новых ключей не добавляем,
+// а дублировать их в src/data/portfolio.ts значило бы держать один текст в двух местах.
+const t = getDict('ru');
+---
+<a class="skip-link" href="#main">{t.nav.skip}</a>
+<header class="site-header">
+  <div class="container bar">
+    <span class="brand">{name}</span>
+    <ThemeToggle label={t.nav.theme} />
+  </div>
+</header>
+<style>
+  .skip-link {
+    position: absolute; left: 1rem; top: -4rem; z-index: 100;
+    padding: .75rem 1.25rem; border-radius: 999px;
+    background: var(--accent); color: var(--accent-contrast); font-weight: 600; text-decoration: none;
+  }
+  .skip-link:focus { top: .5rem; }
+  .site-header {
+    position: sticky; top: 0; z-index: 50; height: var(--header-h);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar { height: 100%; display: flex; align-items: center; gap: var(--space-3); }
+  .brand { font-weight: 700; font-size: 1.125rem; color: var(--text); display: inline-flex; align-items: center; }
+  .bar :global(.theme-toggle) { margin-left: auto; }
+</style>

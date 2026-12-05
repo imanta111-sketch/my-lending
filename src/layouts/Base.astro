@@ -4,7 +4,7 @@ import '@fontsource-variable/unbounded';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/motion.css';
-import { themeBootScript } from '../scripts/theme';
+import { themeBootScriptFor, type Theme } from '../scripts/theme';
 import { localePath } from '../i18n';
 import bodyLatin from '@fontsource-variable/golos-text/files/golos-text-latin-wght-normal.woff2?url';
 import bodyCyrillic from '@fontsource-variable/golos-text/files/golos-text-cyrillic-wght-normal.woff2?url';
@@ -13,15 +13,20 @@ export interface Props {
   locale: 'ru' | 'en';
   title: string;
   description: string;
-  altPath: string;
+  /** Путь той же страницы на другом языке. Не передан — страница одноязычная, альтернативы не объявляются. */
+  altPath?: string;
+  /** Своя картинка превью от корня сайта. Не передана — общая /og.png. */
+  ogImage?: string;
+  /** Тема, когда читатель ничего не выбирал и система светлая. */
+  theme?: Theme;
   noindex?: boolean;
 }
-const { locale, title, description, noindex = false } = Astro.props;
+const { locale, title, description, altPath, ogImage, theme = 'light', noindex = false } = Astro.props;
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
 const ruUrl = new URL(localePath('ru', path), Astro.site);
 const enUrl = new URL(localePath('en', path), Astro.site);
-const ogImage = new URL('/og.png', Astro.site);
+const ogImageUrl = new URL(ogImage ?? '/og.png', Astro.site);
 const analyticsSrc = import.meta.env.PUBLIC_ANALYTICS_SRC;
 const analyticsDomain = import.meta.env.PUBLIC_ANALYTICS_DOMAIN;
 ---
@@ -30,7 +35,7 @@ const analyticsDomain = import.meta.env.PUBLIC_ANALYTICS_DOMAIN;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline set:html={themeBootScript} />
+    <script is:inline set:html={themeBootScriptFor(theme)} />
     <link rel="preload" href={locale === 'ru' ? bodyCyrillic : bodyLatin} as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -41,15 +46,19 @@ const analyticsDomain = import.meta.env.PUBLIC_ANALYTICS_DOMAIN;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content={locale === 'ru' ? 'ru_RU' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
     {analyticsSrc && <script is:inline defer src={analyticsSrc} data-domain={analyticsDomain} data-website-id={analyticsDomain} />}
-    <link rel="alternate" hreflang="ru" href={ruUrl} />
-    <link rel="alternate" hreflang="en" href={enUrl} />
-    <link rel="alternate" hreflang="x-default" href={ruUrl} />
+    {altPath && (
+      <>
+        <link rel="alternate" hreflang="ru" href={ruUrl} />
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="x-default" href={ruUrl} />
+      </>
+    )}
   </head>
   <body>
     <slot />

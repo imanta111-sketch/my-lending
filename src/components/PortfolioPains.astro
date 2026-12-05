@@ -1,0 +1,33 @@
+---
+// «Что я решаю» — боли читателя его словами, с коротким примером из жизни.
+// Сеткой, а не длинным списком: длинный перечень выгод превращает портфолио во второй лендинг.
+import type { PortfolioPain } from '../data/portfolio';
+interface Props { pains: { title: string; items: PortfolioPain[] } }
+const { pains } = Astro.props;
+---
+<section id="pains" class="section">
+  <div class="container">
+    <h2>{pains.title}</h2>
+    <ul class="grid">
+      {pains.items.map((p) => (
+        <li class="pain" data-pain>
+          <p class="what">{p.pain}</p>
+          <p class="example">{p.example}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .grid {
+    list-style: none; margin: var(--space-4) 0 0; padding: 0;
+    display: grid; gap: var(--space-3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pain { min-width: 0; padding-left: var(--space-2); border-left: 2px solid var(--accent); }
+  .what { margin: 0 0 .35rem; font-weight: 600; overflow-wrap: anywhere; max-width: none; }
+  .example { margin: 0; color: var(--muted); font-size: .9375rem; max-width: none; }
+  @media (max-width: 48rem) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>

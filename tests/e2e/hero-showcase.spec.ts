@@ -38,11 +38,10 @@ for (const path of ['/', '/en/'] as const) {
       await expect(page.locator('#hero, #process, #contact').getByText(/шаблон|template/i)).toHaveCount(0);
     });
 
-    test('счётчик в первом экране показывает измеренные числа', async ({ page }) => {
-      const meter = page.locator('#hero [data-meter]');
-      await expect(meter).toContainText(/\d/, { timeout: 10000 });
-      await expect(meter).toContainText(/КБ|KB/);
-      await expect(meter.locator('b')).toHaveCount(3);
+    test('под фотографией нет строки со счётчиком', async ({ page }) => {
+      // Владелица убрала её с первого экрана: цифры про килобайты читателю ничего не говорят.
+      await expect(page.locator('#hero [data-meter]')).toHaveCount(0);
+      await expect(page.locator('#hero')).not.toContainText(/КБ|KB/);
     });
 
     test('каждый пункт меню ведёт на существующую секцию', async ({ page }) => {

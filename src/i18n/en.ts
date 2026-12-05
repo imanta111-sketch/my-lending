@@ -25,8 +25,6 @@ export const en: Dict = {
     subtitle: 'I build modern websites together with AI: faster than a site builder, without extra costs.',
     cta: 'I want a site like this',
     secondary: 'How it works',
-    trust: 'This page makes no third-party requests and sets no cookies.',
-    meter: 'Weighs {kb} KB, opened in {s} s, third-party requests: {n}.',
     imageAlt: 'Rita Romanovskaia — portrait',
   },
   works: {

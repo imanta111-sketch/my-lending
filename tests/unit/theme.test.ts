@@ -13,6 +13,13 @@ describe('getInitialTheme', () => {
   test('мусор в хранилище игнорируется', () => {
     expect(getInitialTheme('garbage', false)).toBe('light');
   });
+  test('запасная тема берётся, когда система светлая и выбора нет', () => {
+    expect(getInitialTheme(null, false, 'dark')).toBe('dark');
+    expect(getInitialTheme(null, true, 'dark')).toBe('dark');
+  });
+  test('сохранённый выбор важнее запасной темы', () => {
+    expect(getInitialTheme('light', false, 'dark')).toBe('light');
+  });
 });
 
 describe('readStoredTheme', () => {
