@@ -1,0 +1,84 @@
+/* Своя палитра и своя сетка страницы /portfolio/. Файл подключается только из
+   src/pages/portfolio.astro, поэтому на лендинг ничего из него не попадает.
+   Селекторы нарочно на один класс «тяжелее» общих из tokens.css: порядок подключения
+   в сборке не гарантирован, а специфичность — да.
+
+   Сюжет: закрашенная клетка. Все работы Риты про повторяющийся день — отмеченную
+   привычку, сделанный урок, занятую строчку в журнале мастера. Отсюда и единственный
+   приём страницы: ряд клеток, которые закрашиваются, когда дело сделано. */
+
+:root:root {
+  /* Светлая — на случай, если читатель сам переключил тему. Бумага, не белизна. */
+  --bg: #FAF4EA;
+  --surface: #F2E9DB;
+  --text: #2B1F33;
+  --muted: #6B5A73;
+  --accent: #8A5410;
+  --accent-contrast: #FFFFFF;
+  --accent-text: #8A5410;
+  --border: color-mix(in srgb, #2B1F33 16%, transparent);
+  --rule: color-mix(in srgb, #2B1F33 18%, transparent);
+
+  --font-display: 'Podkova Variable', Georgia, serif;
+  --font-sans: 'Onest Variable', system-ui, sans-serif;
+
+  /* Клетка: размер тянется за шириной экрана, чтобы месяц из тридцати влезал и на 320px. */
+  --cell: clamp(7px, 2.1vw, 15px);
+  --cell-gap: clamp(2px, .7vw, 5px);
+  --rail: clamp(2.25rem, 7vw, 4.5rem);
+}
+
+:root:root[data-theme='dark'] {
+  --bg: #241A2C;
+  --surface: #31233D;
+  --text: #F4EDE3;
+  --muted: #B9A7BD;
+  --accent: #F0A830;
+  --accent-contrast: #241A2C;
+  --accent-text: #F0A830;
+  --border: color-mix(in srgb, #F4EDE3 15%, transparent);
+  --rule: color-mix(in srgb, #F4EDE3 18%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:root:not([data-theme='light']) {
+    --bg: #241A2C;
+    --surface: #31233D;
+    --text: #F4EDE3;
+    --muted: #B9A7BD;
+    --accent: #F0A830;
+    --accent-contrast: #241A2C;
+    --accent-text: #F0A830;
+    --border: color-mix(in srgb, #F4EDE3 15%, transparent);
+    --rule: color-mix(in srgb, #F4EDE3 18%, transparent);
+  }
+}
+
+/* Брусковые заголовки держат вес сами: ни разрядки, ни капса, ни подсветки одного слова. */
+body.pf h1,
+body.pf h2,
+body.pf h3 { font-weight: 600; letter-spacing: -0.01em; }
+body.pf h1 { font-size: clamp(2.25rem, 6.2vw, 4.25rem); line-height: 1.04; }
+body.pf h2 { font-size: clamp(1.5rem, 3.4vw, 2.25rem); line-height: 1.1; }
+body.pf h3 { font-size: clamp(1.25rem, 2.4vw, 1.625rem); font-weight: 600; }
+
+/* Поле тетради слева с метками разделов, широкая колонка с содержанием. */
+.pf-wrap { width: min(100% - 2 * var(--gutter), 64rem); margin-inline: auto; }
+.pf-section { padding-block: clamp(2.75rem, 7vw, 5rem); border-top: 1px solid var(--rule); }
+.pf-grid { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); align-items: start; }
+.pf-col { min-width: 0; }
+
+/* Метка раздела: столбик клеток вместо номера. Порядок разделов читателю не важен,
+   поэтому цифр здесь нет — клетки просто говорят «ты внутри страницы, вот её ритм». */
+.pf-mark { display: grid; gap: var(--cell-gap); justify-items: start; padding-top: .55em; }
+
+.cell {
+  display: block; width: var(--cell); height: var(--cell);
+  border-radius: 2px; background: var(--accent);
+}
+.cell.off { background: transparent; box-shadow: inset 0 0 0 1px var(--rule); }
+
+@media (max-width: 48rem) {
+  .pf-grid { grid-template-columns: 1fr; }
+  .pf-mark { grid-auto-flow: column; justify-content: start; padding: 0 0 var(--space-2); }
+}
