@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
  * Строка должна совпадать с `portfolio.contact.maxPlain` — если её поменяют, тест упадёт,
  * и это правильное направление связи: страница обещает читателю ровно это.
  */
-const MAX_PLAIN = 'Ссылка не открылась? Напишите во ВКонтакте, в телеграм или на почту — отвечу там же:';
+const MAX_PLAIN = 'Ссылка не открылась? Напишите во ВКонтакте, в телеграм или на почту — отвечу там же.';
 
 test.describe('страница портфолио', () => {
   test('открывается, озаглавлена и помечена noindex', async ({ page }) => {
@@ -143,13 +143,15 @@ test.describe('страница портфолио', () => {
     await expect(page.locator('[data-contact="vk"]')).toHaveAttribute('href', 'https://vk.com/id44140619');
   });
 
-  test('рядом с кнопкой MAX есть адрес обычным текстом', async ({ page }) => {
+  test('под кнопками есть запасная подсказка, но адреса в тексте нет', async ({ page }) => {
     await page.goto('/portfolio/');
     await expect(page.locator('#contact')).toContainText(MAX_PLAIN);
-    // Ссылка-приглашение в MAX может умереть, а почтовый клиент на компьютере читателя
-    // может быть не настроен — тогда на странице должно остаться что-то, что можно скопировать.
-    // Адрес российский: гугловский на странице для российских заказчиков — слабое звено.
-    await expect(page.locator('#contact')).toContainText('ritaroma@yandex.ru');
+    // Владелица убрала адрес из видимого текста: она подставляет его под конкретного
+    // получателя. Прятать его от роботов смысла нет — он и так в ссылке кнопки,
+    // поэтому требование здесь не про спам, а про то, что в тексте адреса больше не видно.
+    const text = await page.locator('#contact').innerText();
+    expect(text).not.toMatch(/@/);
+    await expect(page.locator('[data-contact="email"]')).toHaveAttribute('href', /^mailto:.+@.+/);
   });
 
   test('вацапа и инстаграма на странице нет', async ({ page }) => {
